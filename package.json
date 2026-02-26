@@ -1,0 +1,29 @@
+{
+  "name": "claude-switch",
+  "version": "1.1.0",
+  "description": "A terminal plugin for managing Claude relay servers",
+  "type": "module",
+  "bin": {
+    "claude-switch": "./bin/cli.js",
+    "cs": "./bin/cli.js"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "claude",
+    "relay",
+    "switch",
+    "terminal",
+    "plugin"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^5.3.0",
+    "commander": "^12.0.0",
+    "conf": "^13.0.1",
+    "inquirer": "^9.2.19",
+    "readline-sync": "^1.4.10"
+  }
+}

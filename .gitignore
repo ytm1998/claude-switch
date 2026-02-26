@@ -1,0 +1,10 @@
+node_modules/
+.DS_Store
+*.log
+.env
+.local
+coverage/
+dist/
+build/
+.claude-temp-settings.json
+test-config.json
