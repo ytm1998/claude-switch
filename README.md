@@ -12,6 +12,10 @@ Claude 中转服务器管理终端插件。轻松切换不同的 Claude 中转�
 | 删除现有的中转服务器 | ✅ |
 | 显示当前中转服务器配置 | ✅ |
 | 自动更新环境变量 | ✅ |
+| 支持多个模型配置 | ✅ |
+| 从模型列表中删除模型 | ✅ |
+| 切换当前中转站的模型 | ✅ |
+| 为当前中转站增加新模型 | ✅ |
 
 ## 安装
 
@@ -88,7 +92,8 @@ claude-switch add
 - `Profile name` - 配置名称（如：my-relay）
 - `Base URL` - 中转站地址
 - `Auth Token` - 认证令牌
-- `Model` - 模型名称（可选）
+- `Add model` - 逐个添加模型（输入模型名称，留空结束）
+- `Select default model` - 从添加的模型中选择默认模型
 
 ### 删除中转服务器
 
@@ -99,6 +104,44 @@ claude-switch rm <name>
 # 或交互式
 claude-switch remove
 ```
+
+### 删除模型
+
+```bash
+claude-switch remove-model <name>
+# 或交互式
+claude-switch remove-model
+```
+
+按提示选择：
+- 选择要操作的配置文件
+- 选择要删除的模型（可多选）
+- 如果删除的是默认模型，会提示选择新的默认模型
+
+### 切换模型
+
+```bash
+claude-switch select-model <model>
+# 或交互式
+claude-switch select-model
+```
+
+按提示选择：
+- 从当前配置的模型列表中选择一个模型
+- 选择后自动更新为默认模型
+
+### 添加模型
+
+```bash
+claude-switch add-model <model>
+# 或交互式
+claude-switch add-model
+```
+
+按提示选择：
+- 逐个添加模型（输入模型名称，留空结束）
+- 添加的模型会自动更新到当前配置的模型列表
+- 如果当前没有默认模型，会自动将第一个添加的模型设为默认模型
 
 ### 显示当前中转服务器
 
@@ -131,17 +174,20 @@ export ANTHROPIC_MODEL="GLM-4.7"
     "aicodemirror": {
       "url": "https://api.aicodemirror.com/api/gemini",
       "authToken": "sk-ant-api03-xxx",
+      "models": [],
       "model": "",
       "notes": "AuCodeMirror Claude"
     },
     "morethread": {
       "url": "https://coding-plan-endpoint.kuaecloud.net",
       "authToken": "sk-lwxmyzsxxxx",
+      "models": ["GLM-4.7", "claude-3-sonnet-20240229"],
       "model": "GLM-4.7",
       "notes": "摩尔线程 Claude"
     }
   },
-  "current": "aicodemirror"
+  "current": "aicodemirror",
+  "version": "1.1.0"
 }
 ```
 
@@ -151,7 +197,8 @@ export ANTHROPIC_MODEL="GLM-4.7"
 |------|------|------|
 | `url` | 中转站地址（对应 `ANTHROPIC_BASE_URL`） | ✅ |
 | `authToken` | 认证令牌（对应 `ANTHROPIC_AUTH_TOKEN`） | ✅ |
-| `model` | 模型名称（对应 `ANTHROPIC_MODEL`） | ❌ |
+| `models` | 模型数组，存储所有配置的模型 | ❌ |
+| `model` | 默认模型名称（对应 `ANTHROPIC_MODEL`） | ❌ |
 | `notes` | 备注 | ❌ |
 
 ## 与 Claude Code 配合使用
@@ -188,6 +235,20 @@ claude  # 会使用新切换的中转站
 | `ANTHROPIC_AUTH_TOKEN` | Claude API 认证令牌 |
 | `ANTHROPIC_MODEL` | Claude 模型名称（可选） |
 
+### 验证环境变量
+
+可以使用以下命令验证环境变量是否正确设置：
+
+```bash
+# 验证 ANTHROPIC_MODEL
+echo $ANTHROPIC_MODEL
+
+# 验证所有相关环境变量
+echo $ANTHROPIC_BASE_URL
+echo $ANTHROPIC_AUTH_TOKEN
+echo $ANTHROPIC_MODEL
+```
+
 ## 示例
 
 ```bash
@@ -200,21 +261,35 @@ claude-switch add
 # 输入名称: aicodemirror
 # 输入 URL: https://api.aicodemirror.com/api/gemini
 # 输入 Token: sk-ant-api03-xxx
+# 添加模型: (留空结束)
 
 # 3. 再添加另一个中转站
 claude-switch add
 # 输入名称: morethread
 # 输入 URL: https://coding-plan-endpoint.kuaecloud.net
 # 输入 Token: sk-lwxmyzsxxx
-# 输入 Model: GLM-4.7
+# 添加模型: GLM-4.7
+# 添加模型: claude-3-sonnet-20240229
+# 添加模型: (留空结束)
+# 选择默认模型: GLM-4.7
 
-# 4. 切换中转站
+# 4. 切换中转站（会提示选择模型）
 cs morethread
 
 # 5. 验证当前配置
 claude-switch current
 
-# 6. 启动 Claude Code（使用新的中转站）
+# 6. 为当前中转站添加新模型
+claude-switch add-model claude-3-opus-20240229
+
+# 7. 切换当前中转站的模型
+claude-switch select-model claude-3-opus-20240229
+
+# 8. 删除模型
+claude-switch remove-model morethread
+# 选择要删除的模型: claude-3-sonnet-20240229
+
+# 9. 启动 Claude Code（使用新的中转站）
 claude
 ```
 
@@ -222,14 +297,18 @@ claude
 
 | 命令 | 别名 | 说明 |
 |------|------|------|
-| `claude-switch init` | - | 初始化 Shell 配置 |
-| `claude-switch [list]` | `ls` | 列出所有中转站 |
-| `claude-switch select [name]` | - | 选择中转站 |
-| `claude-switch add` | - | 添加新中转站 |
-| `claude-switch remove [name]` | `rm` | 删除中转站 |
-| `claude-switch current` | - | 显示当前中转站 |
-| `claude-switch export` | - | 导出环境变量 |
-| `cs` | - | 快捷切换命令（alias） |
+| `claude-switch init` | - | 初始化 Shell 配置，在 ~/.zshrc 中添加 cs 命令和环境变量导出 |
+| `claude-switch [list]` | `ls` | 列出所有中转站配置，显示 URL、模型列表和默认模型 |
+| `claude-switch select [name]` | - | 选择中转站，如果有模型会提示选择模型，并更新 ~/.claude/settings.json |
+| `claude-switch add` | - | 添加新中转站，支持逐个添加模型和选择默认模型 |
+| `claude-switch remove [name]` | `rm` | 删除中转站配置，如果删除的是当前配置会清空当前选择 |
+| `claude-switch remove-model [name]` | `rm-model` | 删除指定配置中的模型，可多选，删除默认模型会提示选择新的默认模型 |
+| `claude-switch select-model [model]` | `sm` | 切换当前中转站的模型，可指定模型名或交互式选择，并更新 ~/.claude/settings.json |
+| `claude-switch add-model [model]` | `am` | 为当前中转站增加新模型，可指定模型名或交互式逐个添加，并更新 ~/.claude/settings.json |
+| `claude-switch current` | - | 显示当前中转站配置，包括 URL、模型列表和默认模型 |
+| `claude-switch export` | - | 导出当前配置为环境变量，并自动更新 ~/.claude/settings.json |
+| `claude-switch --help` | `-h` | 显示帮助信息，列出所有可用命令 |
+| `cs` | - | 快捷切换命令，是 claude-switch select 的别名，切换后自动导出环境变量 |
 
 ## 注意事项
 

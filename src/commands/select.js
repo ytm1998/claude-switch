@@ -1,4 +1,6 @@
 import inquirer from 'inquirer';
+import fs from 'fs';
+import path from 'path';
 import {
   getProfiles,
   getCurrentProfileName,
@@ -56,8 +58,60 @@ export async function select(name = null) {
 
   // Set as current
   setCurrentProfileName(selectedName);
-  const profile = getProfile(selectedName);
+  let profile = getProfile(selectedName);
+
+  // If profile has models, let user select a model
+  if (profile.models && profile.models.length > 0) {
+    const { selectedModel } = await inquirer.prompt([
+      {
+        type: 'list',
+        name: 'selectedModel',
+        message: 'Select a model:',
+        choices: profile.models,
+        default: profile.model || profile.models[0]
+      }
+    ]);
+
+    // Update profile with selected model
+    profile = {
+      ...profile,
+      model: selectedModel
+    };
+
+    // Update profile in config
+    const { updateProfile } = await import('../config/manager.js');
+    updateProfile(selectedName, profile);
+  }
 
   printSuccess(`Switched to: ${selectedName}`);
   printProfile({ name: selectedName, ...profile }, true);
+
+  // Update ~/.claude/settings.json
+  updateClaudeSettings(profile);
+}
+
+/**
+ * Update ~/.claude/settings.json with current profile
+ */
+function updateClaudeSettings(profile) {
+  const claudeDir = path.join(process.env.HOME, '.claude');
+  const settingsPath = path.join(claudeDir, 'settings.json');
+
+  // Create .claude directory if it doesn't exist
+  if (!fs.existsSync(claudeDir)) {
+    fs.mkdirSync(claudeDir, { recursive: true });
+  }
+
+  // Build settings object
+  const settings = {
+    env: {
+      ANTHROPIC_AUTH_TOKEN: profile.authToken || '',
+      ANTHROPIC_BASE_URL: profile.url,
+      ANTHROPIC_MODEL: profile.model || ''
+    }
+  };
+
+  // Write settings to file
+  fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
+  console.log(`Updated ${settingsPath}`);
 }

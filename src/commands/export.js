@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import {
   getCurrentProfile,
   getCurrentProfileName
@@ -32,4 +34,33 @@ export async function exportCmd() {
     // Clear model if not set in profile
     console.log('unset ANTHROPIC_MODEL');
   }
+
+  // Update ~/.claude/settings.json
+  updateClaudeSettings(profile);
+}
+
+/**
+ * Update ~/.claude/settings.json with current profile
+ */
+function updateClaudeSettings(profile) {
+  const claudeDir = path.join(process.env.HOME, '.claude');
+  const settingsPath = path.join(claudeDir, 'settings.json');
+
+  // Create .claude directory if it doesn't exist
+  if (!fs.existsSync(claudeDir)) {
+    fs.mkdirSync(claudeDir, { recursive: true });
+  }
+
+  // Build settings object
+  const settings = {
+    env: {
+      ANTHROPIC_AUTH_TOKEN: profile.authToken || '',
+      ANTHROPIC_BASE_URL: profile.url,
+      ANTHROPIC_MODEL: profile.model || ''
+    }
+  };
+
+  // Write settings to file
+  fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
+  console.log(`Updated ${settingsPath}`);
 }

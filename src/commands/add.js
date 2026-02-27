@@ -10,7 +10,7 @@ import { printSuccess, printError, printWarning } from '../utils/logger.js';
  * Add a new relay profile
  */
 export async function add() {
-  const answers = await inquirer.prompt([
+  const basicAnswers = await inquirer.prompt([
     {
       type: 'input',
       name: 'name',
@@ -47,13 +47,52 @@ export async function add() {
       name: 'authToken',
       message: 'Auth Token (ANTHROPIC_AUTH_TOKEN):',
       default: ''
-    },
-    {
-      type: 'input',
-      name: 'model',
-      message: 'Model (ANTHROPIC_MODEL, optional):',
-      default: ''
-    },
+    }
+  ]);
+
+  const models = [];
+  let addMoreModels = true;
+
+  while (addMoreModels) {
+    const modelAnswer = await inquirer.prompt([
+      {
+        type: 'input',
+        name: 'model',
+        message: `Add model (leave empty to finish, ${models.length} models added):`,
+        validate: (input) => {
+          if (!input || !input.trim()) {
+            return true;
+          }
+          if (models.includes(input.trim())) {
+            return 'Model already exists in the list';
+          }
+          return true;
+        }
+      }
+    ]);
+
+    if (modelAnswer.model && modelAnswer.model.trim()) {
+      models.push(modelAnswer.model.trim());
+    } else {
+      addMoreModels = false;
+    }
+  }
+
+  let defaultModel = '';
+  if (models.length > 0) {
+    const defaultModelAnswer = await inquirer.prompt([
+      {
+        type: 'list',
+        name: 'defaultModel',
+        message: 'Select default model:',
+        choices: models,
+        default: models[0]
+      }
+    ]);
+    defaultModel = defaultModelAnswer.defaultModel;
+  }
+
+  const notesAnswer = await inquirer.prompt([
     {
       type: 'input',
       name: 'notes',
@@ -62,19 +101,24 @@ export async function add() {
     }
   ]);
 
-  addProfile(answers.name, {
-    url: answers.url,
-    authToken: answers.authToken,
-    model: answers.model,
-    notes: answers.notes
+  addProfile(basicAnswers.name, {
+    url: basicAnswers.url,
+    authToken: basicAnswers.authToken,
+    models: models,
+    model: defaultModel,
+    notes: notesAnswer.notes
   });
 
-  printSuccess(`Profile "${answers.name}" added successfully.`);
+  printSuccess(`Profile "${basicAnswers.name}" added successfully.`);
 
-  // Set as current if it's the first profile
+  if (models.length > 0) {
+    printSuccess(`Added ${models.length} model(s): ${models.join(', ')}`);
+    printSuccess(`Default model: ${defaultModel}`);
+  }
+
   if (getProfileNames().length === 1) {
     const { setCurrentProfileName } = await import('../config/manager.js');
-    setCurrentProfileName(answers.name);
-    printWarning(`"${answers.name}" is now the active profile.`);
+    setCurrentProfileName(basicAnswers.name);
+    printWarning(`"${basicAnswers.name}" is now the active profile.`);
   }
 }

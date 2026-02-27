@@ -15,7 +15,7 @@ const config = new Conf({
     },
     version: {
       type: 'string',
-      default: '1.0.0'
+      default: '1.1.0'
     }
   }
 });
@@ -62,6 +62,15 @@ export function getProfile(name) {
  * 添加新的中转站
  */
 export function addProfile(name, profile) {
+  const profiles = getProfiles();
+  profiles[name] = profile;
+  config.set('profiles', profiles);
+}
+
+/**
+ * 更新中转站配置
+ */
+export function updateProfile(name, profile) {
   const profiles = getProfiles();
   profiles[name] = profile;
   config.set('profiles', profiles);

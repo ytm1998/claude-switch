@@ -8,6 +8,9 @@ import { remove } from '../src/commands/remove.js';
 import { list } from '../src/commands/list.js';
 import { current } from '../src/commands/current.js';
 import { exportCmd } from '../src/commands/export.js';
+import { removeModel } from '../src/commands/remove-model.js';
+import { selectModel } from '../src/commands/select-model.js';
+import { addModel } from '../src/commands/add-model.js';
 
 const program = new Command();
 
@@ -52,6 +55,24 @@ program
   .command('export')
   .description('Export current profile as environment variables')
   .action(exportCmd);
+
+program
+  .command('remove-model [name]')
+  .alias('rm-model')
+  .description('Remove a model from a profile (interactive if no name provided)')
+  .action(removeModel);
+
+program
+  .command('select-model [model]')
+  .alias('sm')
+  .description('Select a model for the current profile (interactive if no model provided)')
+  .action(selectModel);
+
+program
+  .command('add-model [model]')
+  .alias('am')
+  .description('Add a new model to the current profile (interactive if no model provided)')
+  .action(addModel);
 
 // Default command - list profiles
 program.action(list);

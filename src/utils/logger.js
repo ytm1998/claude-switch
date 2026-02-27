@@ -28,6 +28,12 @@ export function printProfile(profile, isCurrent = false) {
   const currentMark = isCurrent ? chalk.green(' [CURRENT]') : '';
   console.log(`${chalk.bold(profile.name)}${currentMark}`);
   console.log(`  ${chalk.gray('URL:')} ${profile.url}`);
+  if (profile.models && profile.models.length > 0) {
+    console.log(`  ${chalk.gray('Models:')} ${profile.models.join(', ')}`);
+  }
+  if (profile.model) {
+    console.log(`  ${chalk.gray('Default Model:')} ${profile.model}`);
+  }
   if (profile.notes) {
     console.log(`  ${chalk.gray('Notes:')} ${profile.notes}`);
   }
