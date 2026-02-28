@@ -75,5 +75,4 @@ function updateClaudeSettings(profile) {
   };
 
   fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
-  console.log(`Updated ${settingsPath}`);
 }

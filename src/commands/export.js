@@ -35,6 +35,7 @@ export async function exportCmd() {
     console.log('unset ANTHROPIC_MODEL');
   }
 
+
   // Update ~/.claude/settings.json
   updateClaudeSettings(profile);
 }
@@ -62,5 +63,4 @@ function updateClaudeSettings(profile) {
 
   // Write settings to file
   fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
-  console.log(`Updated ${settingsPath}`);
 }
