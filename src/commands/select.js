@@ -8,7 +8,7 @@ import {
   getProfile,
   getProfileNames
 } from '../config/manager.js';
-import { printSuccess, printError, printHeader, printProfile } from '../utils/logger.js';
+import { printSuccess, printError, printHeader, printProfile, printInfo } from '../utils/logger.js';
 import chalk from 'chalk';
 
 /**
@@ -102,8 +102,19 @@ function updateClaudeSettings(profile) {
     fs.mkdirSync(claudeDir, { recursive: true });
   }
 
-  // Build settings object
+  // Read existing settings if file exists
+  let existingSettings = {};
+  if (fs.existsSync(settingsPath)) {
+    try {
+      existingSettings = JSON.parse(fs.readFileSync(settingsPath, 'utf-8'));
+    } catch (error) {
+      // If file is corrupted, use empty object
+    }
+  }
+
+  // Build settings object with existing fields preserved
   const settings = {
+    ...existingSettings,
     env: {
       ANTHROPIC_AUTH_TOKEN: profile.authToken || '',
       ANTHROPIC_BASE_URL: profile.url,

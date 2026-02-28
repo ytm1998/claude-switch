@@ -74,6 +74,13 @@ program
   .description('Add a new model to the current profile (interactive if no model provided)')
   .action(addModel);
 
+program
+  .command('help')
+  .description('Show help information')
+  .action(() => {
+    program.outputHelp();
+  });
+
 // Default command - list profiles
 program.action(list);
 

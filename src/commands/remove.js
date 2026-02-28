@@ -5,7 +5,7 @@ import {
   getProfileNames,
   getCurrentProfileName
 } from '../config/manager.js';
-import { printSuccess, printError, printWarning } from '../utils/logger.js';
+import { printSuccess, printError, printWarning, printInfo } from '../utils/logger.js';
 import chalk from 'chalk';
 
 /**
